@@ -1,0 +1,28 @@
+import socket
+import threading
+
+host = "127.0.0.1"
+port = 5309
+
+def messages(m):
+    while True:
+        servermessage = m.recv(1024)
+        if not servermessage:
+            print("Disconnected.")
+            break
+        print(f"Server: {servermessage.decode()}")
+
+clientsocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+clientsocket.connect((host, port))
+print("Connected to the server, press 'q' to quit.")
+
+thread = threading.Thread(target=messages, args=(clientsocket,), daemon=True)
+thread.start()
+
+while True:
+    clientmessage = input("> ")
+    if clientmessage == "q":
+        break
+    clientsocket.sendall(clientmessage.encode())
+
+clientsocket.close()
