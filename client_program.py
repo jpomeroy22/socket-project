@@ -1,19 +1,35 @@
 import socket
 import threading
 
-host = "0.0.0.0" # Change host IP here
+host = input("Enter the server's IP address: ")
 port = 5309
 
 def messages(m):
     while True:
-        servermessage = m.recv(1024)
-        if not servermessage:
-            print("Disconnected.")
+        try:
+            clientmessage = m.recv(1024)
+        except ConnectionError:
             break
-        print(f"{servermessage.decode()}")
+        if not clientmessage:
+            break
+
+        print(f"{clientmessage.decode()}")
+    print("Disconnected.")
+
+    # while True:
+    #     servermessage = m.recv(1024)
+    #     if not servermessage:
+    #         print("Disconnected.")
+    #         break
+    #     print(f"{servermessage.decode()}")
 
 clientsocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-clientsocket.connect((host, port))
+try:
+    clientsocket.connect((host, port))
+except OSError:
+    print("Could not connect to the server.")
+    exit()
+
 print("Connected to the server, press 'q' to quit.")
 
 name = input("Enter your name: ")

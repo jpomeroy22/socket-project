@@ -17,7 +17,6 @@ def broadcast(message, sender):
 def messages(m):
     name = m.recv(1024).decode()
     broadcast(f"{name} has joined the chat.", m)
-    print(f"{name} has joined the chat.") # server output
 
     while True:
         try:
@@ -29,7 +28,6 @@ def messages(m):
 
         chat = f"{name}: {clientmessage.decode()}"
         broadcast(chat, m)
-        print(chat) # testing to see server printout
 
     print(f"{name} disconnected.")
     broadcast(f"{name} has left the chat.", m)
