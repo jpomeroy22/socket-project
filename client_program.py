@@ -16,13 +16,6 @@ def messages(m):
         print(f"{clientmessage.decode()}")
     print("Disconnected.")
 
-    # while True:
-    #     servermessage = m.recv(1024)
-    #     if not servermessage:
-    #         print("Disconnected.")
-    #         break
-    #     print(f"{servermessage.decode()}")
-
 clientsocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 try:
     clientsocket.connect((host, port))
