@@ -10,17 +10,20 @@ def messages(m):
         if not servermessage:
             print("Disconnected.")
             break
-        print(f"Server: {servermessage.decode()}")
+        print(f"{servermessage.decode()}")
 
 clientsocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 clientsocket.connect((host, port))
 print("Connected to the server, press 'q' to quit.")
 
+name = input("Enter your name: ")
+clientsocket.sendall(name.encode())
+
 thread = threading.Thread(target=messages, args=(clientsocket,), daemon=True)
 thread.start()
 
 while True:
-    clientmessage = input("> ")
+    clientmessage = input("")
     if clientmessage == "q":
         break
     clientsocket.sendall(clientmessage.encode())

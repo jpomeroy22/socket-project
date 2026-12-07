@@ -6,34 +6,42 @@ port = 5309
 
 chatters = []
 
+def broadcast(message, sender):
+    for i in chatters:
+        if i != sender:
+            try:
+                i.sendall(message.encode())
+            except ConnectionError:
+                pass
+
 def messages(m):
-    # while True:
-    #     clientmessage = m.recv(1024)
-    #     if not clientmessage:
-    #         print("Disconnected.")
-    #         break
-    #     print(f"Client: {clientmessage.decode()}")
+    name = m.recv(1024).decode()
+    broadcast(f"{name} has joined the chat.", m)
+    print(f"{name} has joined the chat.") # server output
+
     while True:
-        clientmessage = m.recv(1024)
-        if not clientmessage:
-            print("Disconnected.")
-            chatters.remove(m)
-            m.close()
+        try:
+            clientmessage = m.recv(1024)
+        except ConnectionError:
             break
-        for i in chatters:
-            if i != m:
-                i.sendall(clientmessage)
-        print(f"Client: {clientmessage.decode()}") # testing to see server printout
+        if not clientmessage:
+            break
+
+        chat = f"{name}: {clientmessage.decode()}"
+        broadcast(chat, m)
+        print(chat) # testing to see server printout
+
+    print(f"{name} disconnected.")
+    broadcast(f"{name} has left the chat.", m)
+    chatters.remove(m)
+    m.close()
+
+
+
 
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 serversocket.bind((host, port))
 serversocket.listen()
-
-# connection, address = serversocket.accept()
-# print(f"Connected to {address}")
-
-# thread = threading.Thread(target=messages, args=(connection,), daemon=True)
-# thread.start()
 
 while True:
     connection, address = serversocket.accept()
@@ -42,15 +50,3 @@ while True:
 
     thread = threading.Thread(target=messages, args=(connection,), daemon=True)
     thread.start()
-
-
-
-
-# while True:
-#     servermessage = input("> ")
-#     if servermessage == "q":
-#         break
-#     connection.sendall(servermessage.encode())
-
-# connection.close()
-# serversocket.close()
